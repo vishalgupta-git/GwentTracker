@@ -80,7 +80,7 @@
                 Owning both never increases collection progress twice.
               </p>
               <p class="text-muted-foreground text-xs">Standard: {standardOwned ? 'Owned' : 'Not owned'} · Roach-enabled: {enhancedOwned ? 'Owned' : 'Not owned'}</p>
-              <p class="text-muted-foreground text-xs">The enhanced preview uses the standard card artwork with a tracker-rendered Muster label, not an original enhanced card render.</p>
+              <p class="text-muted-foreground text-xs">The tracker uses the official alternate DLC artwork to distinguish the enhanced preview. The DLC artwork is a cosmetic option independent of the Roach-enabled ability.</p>
             </div>
           {/if}
 
