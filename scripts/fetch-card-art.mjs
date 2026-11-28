@@ -1,5 +1,5 @@
 // One-time fetch of full card faces into public/cards/<index>.webp.
-// Sources: Witcher Wiki card renders and locally captured game card faces,
+// Sources: published card renders,
 // mapped per index in data/card-faces.json. We self-host resized copies so the live site never
 // hotlinks a third-party host. Existing files are skipped unless --force.
 //   node scripts/fetch-card-art.mjs [--force]
@@ -25,14 +25,9 @@ async function worker() {
   for (let item = queue.shift(); item; item = queue.shift()) {
     const [index, url] = item
     try {
-      let img
-      if (url.startsWith('data/card-art/')) {
-        img = readFileSync(join(root, url))
-      } else {
-        const res = await fetch(url, { headers: { 'User-Agent': 'GwentTracker card-art fetch' } })
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        img = Buffer.from(await res.arrayBuffer())
-      }
+      const res = await fetch(url, { headers: { 'User-Agent': 'GwentTracker card-art fetch' } })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const img = Buffer.from(await res.arrayBuffer())
       const webp = await sharp(img).resize({ width: WIDTH, withoutEnlargement: true }).webp({ quality: 82 }).toBuffer()
       writeFileSync(join(outDir, `${index}.webp`), webp)
       done++
