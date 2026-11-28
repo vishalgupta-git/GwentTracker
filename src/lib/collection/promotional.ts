@@ -25,7 +25,7 @@ export const ROACH_NOTE = 'Optional MY REWARDS promotional card from the next-ge
 const roachCard: ReferenceCard = {
   index: 28, name: 'Roach', deck: 'Neutral', type: 'Unit', maxCopies: 1,
   source: 'BaseGame', missable: false, achievement: false, strength: 3,
-  rows: ['melee'], abilities: [], locations: [],
+  rows: ['melee'], abilities: [], flavor: 'Come on, Roach! Faster!', locations: [],
 }
 
 /** Presentation only: never pass this group to the collectible diff or route planner. */

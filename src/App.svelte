@@ -597,7 +597,7 @@
         >, save parsing ported from
         <a class="hover:text-gold underline" href="https://github.com/rfvgyhn/W3SavegameEditor">W3SavegameEditor</a>
         (both MIT). Card images from the
-        <a class="hover:text-gold underline" href="https://witcher.fandom.com/">Witcher Wiki</a>.
+        <a class="hover:text-gold underline" href="https://witcher.fandom.com/">Witcher Wiki</a> and an original in-game Roach card capture.
       </p>
       <p>{FAN_DISCLAIMER}</p>
       <p>
