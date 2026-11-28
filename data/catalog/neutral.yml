@@ -136,6 +136,7 @@
     name: "Geralt of Rivia"
     flavor: "\"If that's what it takes to save the world, it's better to let that world die.\""
     type: Hero
+    aliases: [26]
     locations:
         -   type: Gwent Quest
             quest: id# (Gwent- Playing Thaler)
@@ -175,6 +176,7 @@
     name: "Cirilla Fiona Elen Riannon"
     flavor: "\"Know when fairy tales cease to be tales? When people start believing in them.\""
     type: Hero
+    aliases: [27]
     locations:
         -   type: Gwent Quest
             quest: id# (Gwent- Big City Players)
