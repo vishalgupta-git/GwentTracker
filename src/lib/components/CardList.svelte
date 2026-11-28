@@ -5,7 +5,8 @@
   import { DECK_ORDER, deckColor, SOURCE_LABEL } from '$lib/display'
   import { toggleMark } from '$lib/collection/marks.svelte'
   import type { CardGroup, SaveCards } from '$lib/types'
-  import { hasRoachVariant } from '$lib/collection/promotional'
+  import Gift from '@lucide/svelte/icons/gift'
+  import { hasRoachVariant, isPromotional, ROACH_NOTE } from '$lib/collection/promotional'
   import Check from '@lucide/svelte/icons/check'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
@@ -45,7 +46,7 @@
     return [...sections]
   })
 
-  const count = (g: CardGroup) => (showProgress ? `${g.have}/${g.total}` : g.total > 1 ? `×${g.total}` : '')
+  const count = (g: CardGroup) => (isPromotional(g) ? (g.have ? 'Owned' : 'Optional') : showProgress ? `${g.have}/${g.total}` : g.total > 1 ? `×${g.total}` : '')
   const markLabel = (g: CardGroup) => (g.marked ? `Unmark ${g.name}` : `Mark ${g.name} as complete`)
 </script>
 
@@ -77,6 +78,7 @@
                     enhanced={hasRoachVariant(owned, g.cards[0].index)}
                     imageClass={['card-glow aspect-[280/527] w-full object-contain', dimMissing && g.have === 0 && !g.marked ? 'opacity-45 grayscale' : ''].join(' ')} />
                 </button>
+                {#if !isPromotional(g)}
                 <button
                   type="button"
                   aria-label={markLabel(g)}
@@ -91,6 +93,9 @@
                 >
                   {#if g.marked}<Undo2 class="size-3.5" />{:else}<Check class="size-4" />{/if}
                 </button>
+                {:else}
+                  <span class="absolute top-2 right-2 grid size-8 place-items-center rounded-full border bg-background/90 text-gold shadow" title={ROACH_NOTE} aria-label={ROACH_NOTE} role="img"><Gift class="size-4" /></span>
+                {/if}
                 {#if g.missable || count(g) || g.source !== 'BaseGame' || hasRoachVariant(owned, g.cards[0].index)}
                   <div class="mt-2 flex flex-wrap items-center justify-center gap-1">
                     {#if g.missable}
@@ -125,6 +130,9 @@
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="font-display font-semibold">{g.name}</span>
+                      {#if isPromotional(g)}
+                        <span class="text-gold" title={ROACH_NOTE} aria-label={ROACH_NOTE} role="img"><Gift class="size-4" /></span>
+                      {/if}
                       {#if g.missable}
                         <Badge variant="destructive"><TriangleAlert /> Missable</Badge>
                       {/if}
@@ -149,6 +157,7 @@
                   <span class="text-muted-foreground shrink-0 text-sm tabular-nums">{count(g)}</span>
                   <ChevronRight class="text-muted-foreground size-4 shrink-0" />
                 </button>
+                {#if !isPromotional(g)}
                 <button
                   type="button"
                   aria-label={markLabel(g)}
@@ -163,6 +172,7 @@
                 >
                   {#if g.marked}<Undo2 class="size-3.5" />{:else}<Check class="size-4" />{/if}
                 </button>
+                {/if}
               </li>
             {/each}
           </ul>

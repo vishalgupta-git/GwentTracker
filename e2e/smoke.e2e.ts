@@ -114,3 +114,18 @@ for (const theme of ['light', 'dark']) {
     }
   })
 }
+
+test('Roach appears only in All cards and opens optional card details', async ({ page }) => {
+  await loadSample(page)
+  await expect(page.getByRole('heading', { name: 'Promotional extras' })).toHaveCount(0)
+  await page.getByRole('tab', { name: /All cards/ }).click()
+  await page.getByPlaceholder(/Search/).fill('Roach')
+  await page.getByRole('button', { name: 'Roach', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Owned in your save')).toBeVisible()
+  await expect(dialog.getByText(/Not required for collection completion/)).toBeVisible()
+  await expect(dialog.getByRole('button', { name: /Mark as complete/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('tab', { name: /Missing/ }).click()
+  await expect(page.getByRole('button', { name: 'Roach', exact: true })).toHaveCount(0)
+})

@@ -1,4 +1,4 @@
-import type { SaveCards } from '../types'
+import type { CardGroup, ReferenceCard, SaveCards } from '../types'
 
 /** Optional promotional content, kept outside the collectible catalog. */
 export const ROACH_CARD = {
@@ -20,3 +20,20 @@ export function hasRoachVariant(owned: SaveCards | null, index: number): boolean
   const variant = heroVariant(index)
   return variant !== undefined && (owned?.[variant.enhanced]?.count ?? 0) > 0
 }
+
+export const ROACH_NOTE = 'Optional MY REWARDS promotional card from the next-gen update. Summoned by the enhanced Geralt and Ciri cards. Not required for collection completion or Collect \'Em All.'
+const roachCard: ReferenceCard = {
+  index: 28, name: 'Roach', deck: 'Neutral', type: 'Unit', maxCopies: 1,
+  source: 'BaseGame', missable: false, achievement: false, strength: 3,
+  rows: ['melee'], abilities: [], locations: [],
+}
+
+/** Presentation only: never pass this group to the collectible diff or route planner. */
+export function roachGroup(owned: SaveCards | null): CardGroup {
+  return {
+    key: 'Neutral/Roach', name: 'Roach', deck: 'Neutral', type: 'Unit',
+    source: 'BaseGame', missable: false, achievement: false, cards: [roachCard],
+    have: Number(roachOwned(owned)), total: 1, marked: false, locations: [],
+  }
+}
+export const isPromotional = (group: CardGroup) => group.cards[0]?.index === ROACH_CARD.index

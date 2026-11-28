@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasRoachVariant, heroVariant, roachOwned } from './promotional'
+import { hasRoachVariant, heroVariant, roachOwned, roachGroup, isPromotional } from './promotional'
 import { catalog } from './catalog'
 import { ALL_CONTENT, diff } from './diff'
 import type { SaveCards } from '../types'
@@ -22,6 +22,13 @@ describe('promotional display', () => {
     expect(hasRoachVariant(owned(standard, enhanced), standard)).toBe(true)
     expect(hasRoachVariant(owned(28), standard)).toBe(false)
     expect(hasRoachVariant(null, standard)).toBe(false)
+  })
+
+  it('exposes a separate read-only group for All cards', () => {
+    expect(roachGroup(owned(28))).toMatchObject({ key: 'Neutral/Roach', have: 1, total: 1, achievement: false, marked: false })
+    expect(roachGroup(owned(26)).have).toBe(0)
+    expect(isPromotional(roachGroup(null))).toBe(true)
+    expect(diff(catalog, owned(28), ALL_CONTENT).groups.some(isPromotional)).toBe(false)
   })
 
   it('does not affect progress, missing cards or route inputs', () => {

@@ -7,7 +7,8 @@
   import { ABILITY, deckColor, LEADER_ABILITY, ROW_LABEL, SOURCE_LABEL } from '$lib/display'
   import { marks, toggleMark } from '$lib/collection/marks.svelte'
   import type { CardGroup, SaveCards } from '$lib/types'
-  import { heroVariant, hasRoachVariant } from '$lib/collection/promotional'
+  import { heroVariant, hasRoachVariant, isPromotional, ROACH_CARD, ROACH_NOTE } from '$lib/collection/promotional'
+  import Gift from '@lucide/svelte/icons/gift'
   import Check from '@lucide/svelte/icons/check'
   import MapPin from '@lucide/svelte/icons/map-pin'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
@@ -59,13 +60,20 @@
                 <span class={['size-2 rounded-full', deckColor(group.deck)]}></span>{group.deck}
               </Badge>
               <Badge variant="outline">{group.type}</Badge>
-              <Badge variant="outline">{SOURCE_LABEL[group.source]}</Badge>
+              {#if isPromotional(group)}
+                <Badge variant="outline" class="text-gold gap-1"><Gift class="size-3" /> Promotional</Badge>
+              {:else}
+                <Badge variant="outline">{SOURCE_LABEL[group.source]}</Badge>
+              {/if}
               {#if group.achievement}
                 <Badge variant="outline" class="border-gold/50 text-gold gap-1.5"><Trophy /> Collect 'Em All</Badge>
               {/if}
             </Dialog.Description>
           </Dialog.Header>
 
+          {#if isPromotional(group)}
+            <p class="text-muted-foreground text-sm">{ROACH_NOTE} <a href={ROACH_CARD.source} target="_blank" rel="noreferrer" class="text-gold underline">MY REWARDS</a></p>
+          {/if}
           {#if variant}
             <div class="bg-muted/60 space-y-1 rounded-lg p-3 text-sm">
               <p class="font-semibold">{showingEnhanced ? 'Roach-enabled variant' : 'Standard variant'}</p>
@@ -124,6 +132,9 @@
           {/if}
 
           <div class="flex flex-wrap items-center gap-3">
+            {#if isPromotional(group)}
+              <span class="text-sm font-medium">{group.have ? 'Owned in your save' : 'Not owned (optional)'}</span>
+            {:else}
             {#if marks.has(group.key)}
               <span class="text-success text-sm font-medium">Marked as complete</span>
             {:else}
@@ -140,6 +151,7 @@
             >
               {#if marks.has(group.key)}Unmark{:else}<Check /> Mark as complete{/if}
             </Button>
+            {/if}
           </div>
 
           {#each missables as m (m.questName)}
@@ -161,6 +173,7 @@
             </div>
           {/each}
 
+          {#if !isPromotional(group)}
           <div class="space-y-2">
             <h3 class="font-display text-sm font-semibold tracking-wider uppercase">Where to find it</h3>
             {#if group.locations.length === 0}
@@ -184,6 +197,7 @@
               </ul>
             {/if}
           </div>
+          {/if}
         </div>
       </div>
     {/if}

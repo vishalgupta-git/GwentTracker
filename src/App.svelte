@@ -29,7 +29,7 @@
     type SourceKind,
   } from '$lib/collection/filters'
   import { ABILITY } from '$lib/display'
-  import { ROACH_CARD, roachOwned } from '$lib/collection/promotional'
+  import { roachGroup } from '$lib/collection/promotional'
   import { clearLastSave, loadLastSave, storeLastSave } from '$lib/collection/lastSave'
   import { clearMarks, marks } from '$lib/collection/marks.svelte'
   import { COMPATIBILITY, FAN_DISCLAIMER } from '$lib/content/site'
@@ -94,7 +94,8 @@
   const result = $derived(owned ? diff(catalog, owned, scope, marks, facts) : null)
   const atRisk = $derived(result ? result.missables.filter((m) => !m.passed) : [])
   const missed = $derived(result ? result.missables.filter((m) => m.passed) : [])
-  const selected = $derived(result?.groups.find((g) => g.key === selectedKey) ?? null)
+  const allGroups = $derived(result ? [...result.groups, roachGroup(owned)] : [])
+  const selected = $derived(allGroups.find((g) => g.key === selectedKey) ?? null)
   const regions = $derived(result ? regionsOf(result.groups) : [])
   const abilities = $derived(result ? abilitiesOf(result.groups) : [])
   const filters = $derived<Filters>({ query, region, kind, ability, achievement: achievementOnly })
@@ -104,7 +105,7 @@
       ? {
           missing: filterGroups(result.missing, filters),
           incomplete: filterGroups(result.incomplete, filters),
-          all: filterGroups(result.groups, filters),
+          all: filterGroups(allGroups, filters),
           marked: filterGroups(result.marked, filters),
         }
       : null,
@@ -397,26 +398,6 @@
         </div>
       </section>
 
-      <section class="panel mt-6 space-y-2 p-5" aria-labelledby="promotional-heading">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="promotional-heading" class="font-display text-lg font-semibold">Promotional extras</h2>
-          <span class="text-muted-foreground text-xs">Not required for collection completion</span>
-        </div>
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h3 class="font-semibold">{ROACH_CARD.name} <span class="text-muted-foreground text-xs font-normal">Neutral · 3 strength · Close combat</span></h3>
-            <p class="text-muted-foreground mt-1 text-sm">
-              Originally a MY REWARDS bonus for playing the standalone GWENT game. Roach can be summoned by the
-              enhanced Geralt and Ciri cards. Not counted in collection totals, missing cards, or Collect 'Em All.
-            </p>
-            <a class="text-gold text-xs underline underline-offset-4" href={ROACH_CARD.source} target="_blank" rel="noreferrer">About MY REWARDS</a>
-          </div>
-          <span class={['text-sm font-medium', roachOwned(owned) ? 'text-success' : 'text-muted-foreground']}>
-            {roachOwned(owned) ? 'Owned' : 'Not owned (optional)'}
-          </span>
-        </div>
-      </section>
-
       <Tabs.Root bind:value={tab} class="mt-8">
         <div
           class="bg-background/85 sticky top-0 z-20 -mx-4 space-y-3 border-b px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6"
@@ -431,7 +412,7 @@
                 >Missable <span class="tab-count">{result.missables.length}</span></Tabs.Trigger
               >
               <Tabs.Trigger value="route">Route <span class="tab-count">{route?.regions.length ?? 0}</span></Tabs.Trigger>
-              <Tabs.Trigger value="all">All cards <span class="tab-count">{result.groups.length}</span></Tabs.Trigger>
+              <Tabs.Trigger value="all">All cards <span class="tab-count">{allGroups.length}</span></Tabs.Trigger>
               {#if result.marked.length}
                 <Tabs.Trigger value="marked">Marked <span class="tab-count">{result.marked.length}</span></Tabs.Trigger>
               {/if}
@@ -534,7 +515,7 @@
         <Tabs.Content value="missing" class="mt-6">
           <CardList
             {owned}
-             groups={shown!.missing}
+            groups={shown!.missing}
             filtered={isFiltered}
             {view}
             empty="You own at least one copy of every card in this view."
@@ -544,7 +525,7 @@
         <Tabs.Content value="incomplete" class="mt-6">
           <CardList
             {owned}
-             groups={shown!.incomplete}
+            groups={shown!.incomplete}
             filtered={isFiltered}
             {view}
             showProgress
@@ -561,7 +542,7 @@
         <Tabs.Content value="all" class="mt-6">
           <CardList
             {owned}
-             groups={shown!.all}
+            groups={shown!.all}
             filtered={isFiltered}
             {view}
             showProgress
@@ -579,7 +560,7 @@
           </div>
           <CardList
             {owned}
-             groups={shown!.marked}
+            groups={shown!.marked}
             filtered={isFiltered}
             {view}
             empty="No cards marked."
