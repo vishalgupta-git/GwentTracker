@@ -1,7 +1,8 @@
 <script lang="ts">
+  import HeroCardFace from '$lib/components/HeroCardFace.svelte'
   import { Badge } from '$lib/components/ui/badge'
   import { describeLocation } from '$lib/collection/diff'
-  import { cardArt, DECK_ORDER, deckColor, SOURCE_LABEL } from '$lib/display'
+  import { DECK_ORDER, deckColor, SOURCE_LABEL } from '$lib/display'
   import { toggleMark } from '$lib/collection/marks.svelte'
   import type { CardGroup, SaveCards } from '$lib/types'
   import { hasRoachVariant } from '$lib/collection/promotional'
@@ -72,16 +73,9 @@
                   class="focus-visible:ring-ring block w-full rounded-lg outline-none focus-visible:ring-2"
                   onclick={() => onselect(g)}
                 >
-                  <img
-                    src={cardArt(g.cards[0].index)}
-                    alt={g.name} width="280" height="527"
-                    loading="lazy"
-                    decoding="async"
-                    class={[
-                      'card-glow aspect-[280/527] w-full object-contain',
-                      dimMissing && g.have === 0 && !g.marked && 'opacity-45 grayscale',
-                    ]}
-                  />
+                  <HeroCardFace index={g.cards[0].index} name={g.name}
+                    enhanced={hasRoachVariant(owned, g.cards[0].index)}
+                    imageClass={['card-glow aspect-[280/527] w-full object-contain', dimMissing && g.have === 0 && !g.marked ? 'opacity-45 grayscale' : ''].join(' ')} />
                 </button>
                 <button
                   type="button"
@@ -125,16 +119,9 @@
                   class="hover:bg-gold/5 focus-visible:bg-gold/5 flex min-w-0 flex-1 items-center gap-4 px-4 py-3 text-left outline-none"
                   onclick={() => onselect(g)}
                 >
-                  <img
-                    src={cardArt(g.cards[0].index)}
-                    alt="" width="280" height="527"
-                    loading="lazy"
-                    decoding="async"
-                    class={[
-                      'h-20 w-[42px] shrink-0 object-contain drop-shadow',
-                      dimMissing && g.have === 0 && !g.marked && 'opacity-45 grayscale',
-                    ]}
-                  />
+                  <HeroCardFace index={g.cards[0].index} name={g.name} decorative
+                    enhanced={hasRoachVariant(owned, g.cards[0].index)}
+                    imageClass={['h-20 w-[42px] shrink-0 object-contain drop-shadow', dimMissing && g.have === 0 && !g.marked ? 'opacity-45 grayscale' : ''].join(' ')} />
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="font-display font-semibold">{g.name}</span>

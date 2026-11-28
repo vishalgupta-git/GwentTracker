@@ -1,9 +1,10 @@
 <script lang="ts">
+  import HeroCardFace from '$lib/components/HeroCardFace.svelte'
   import { Badge } from '$lib/components/ui/badge'
   import { Button } from '$lib/components/ui/button'
   import * as Dialog from '$lib/components/ui/dialog'
   import { catalog } from '$lib/collection/catalog'
-  import { ABILITY, cardArt, deckColor, LEADER_ABILITY, ROW_LABEL, SOURCE_LABEL } from '$lib/display'
+  import { ABILITY, deckColor, LEADER_ABILITY, ROW_LABEL, SOURCE_LABEL } from '$lib/display'
   import { marks, toggleMark } from '$lib/collection/marks.svelte'
   import type { CardGroup, SaveCards } from '$lib/types'
   import { heroVariant, hasRoachVariant } from '$lib/collection/promotional'
@@ -17,6 +18,9 @@
   const card = $derived(group?.cards[0])
   const variant = $derived(card ? heroVariant(card.index) : undefined)
   const enhancedOwned = $derived(card ? hasRoachVariant(owned, card.index) : false)
+  let previewOverride = $state<'standard' | 'enhanced' | null>(null)
+  const showingEnhanced = $derived(!!variant && (previewOverride === null ? enhancedOwned : previewOverride === 'enhanced'))
+  const standardOwned = $derived(!!variant && (owned?.[variant.standard]?.count ?? 0) > 0)
   const missables = $derived(
     group ? catalog.missables.filter((m) => group!.cards.some((c) => m.cardIds.includes(c.index))) : [],
   )
@@ -25,20 +29,26 @@
 <Dialog.Root
   open={group !== null}
   onOpenChange={(open) => {
-    if (!open) onclose()
+    if (!open) { previewOverride = null; onclose() }
   }}
 >
   <Dialog.Content class="max-h-[90vh] overflow-y-auto p-0 sm:max-w-2xl">
     {#if group}
       <div class="grid gap-0 sm:grid-cols-[13rem_1fr]">
         <div
-          class="from-gold/20 relative flex items-center justify-center bg-gradient-to-b to-transparent p-6 sm:rounded-l-xl"
+          class="from-gold/20 relative flex flex-col items-center justify-center gap-3 bg-gradient-to-b to-transparent p-6 sm:rounded-l-xl"
         >
-          <img
-            src={cardArt(group.cards[0].index)}
-            alt={group.name} width="280" height="527"
-            class="aspect-[280/527] w-36 object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)] sm:w-full"
-          />
+          {#key group.key}
+            <HeroCardFace index={group.cards[0].index} name={group.name} enhanced={showingEnhanced}
+              imageClass="aspect-[280/527] w-36 object-contain drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)] sm:w-full" />
+          {/key}
+          {#if variant}
+            <div class="flex w-full flex-wrap justify-center gap-1" role="group" aria-label="Card variant preview">
+              <Button size="sm" variant={showingEnhanced ? 'outline' : 'default'} aria-pressed={!showingEnhanced} onclick={() => (previewOverride = 'standard')}>Standard</Button>
+              <Button size="sm" variant={showingEnhanced ? 'default' : 'outline'} aria-pressed={showingEnhanced} onclick={() => (previewOverride = 'enhanced')}>Roach-enabled</Button>
+            </div>
+            <p class="text-muted-foreground text-center text-xs">{(showingEnhanced ? enhancedOwned : standardOwned) ? 'Owned in your save' : 'Preview only · not owned in your save'}</p>
+          {/if}
         </div>
 
         <div class="space-y-5 p-6 sm:pl-2">
@@ -58,15 +68,19 @@
 
           {#if variant}
             <div class="bg-muted/60 space-y-1 rounded-lg p-3 text-sm">
-              <p class="font-semibold">Roach-enabled variant{enhancedOwned ? ' · Owned' : ''}</p>
+              <p class="font-semibold">{showingEnhanced ? 'Roach-enabled variant' : 'Standard variant'}</p>
               <p class="text-muted-foreground">
-                The next-gen promotional version adds the ability to summon Roach from the deck.
+                {#if showingEnhanced}
+                  The enhanced next-gen card has Muster in addition to Hero. Playing it summons Roach from your deck if available.
+                  It was introduced with the MY REWARDS promotion.
+                {:else}
+                  The standard card has Hero but no Roach-summoning ability.
+                {/if}
                 Standard (#{variant.standard}) and enhanced (#{variant.enhanced}) IDs count as the same collectible.
                 Owning both never increases collection progress twice.
               </p>
-              {#if enhancedOwned}
-                <p class="text-success text-xs">Your save contains the Roach-enabled version.</p>
-              {/if}
+              <p class="text-muted-foreground text-xs">Standard: {standardOwned ? 'Owned' : 'Not owned'} · Roach-enabled: {enhancedOwned ? 'Owned' : 'Not owned'}</p>
+              <p class="text-muted-foreground text-xs">The enhanced preview uses the standard card artwork with a tracker-rendered Muster label, not an original enhanced card render.</p>
             </div>
           {/if}
 
@@ -103,6 +117,9 @@
               {#each card.abilities as a (a)}
                 <p><span class="font-semibold">{ABILITY[a].label}:</span> <span class="text-muted-foreground">{ABILITY[a].text}</span></p>
               {/each}
+              {#if showingEnhanced}
+                <p><span class="font-semibold">Muster (Roach):</span> <span class="text-muted-foreground">Find Roach in your deck and play it immediately.</span></p>
+              {/if}
             </div>
           {/if}
 
