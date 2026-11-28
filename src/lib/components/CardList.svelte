@@ -3,7 +3,8 @@
   import { describeLocation } from '$lib/collection/diff'
   import { cardArt, DECK_ORDER, deckColor, SOURCE_LABEL } from '$lib/display'
   import { toggleMark } from '$lib/collection/marks.svelte'
-  import type { CardGroup } from '$lib/types'
+  import type { CardGroup, SaveCards } from '$lib/types'
+  import { hasRoachVariant } from '$lib/collection/promotional'
   import Check from '@lucide/svelte/icons/check'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
@@ -11,6 +12,7 @@
 
   let {
     groups,
+    owned = null,
     filtered = false,
     view = 'grid',
     showProgress = false,
@@ -19,6 +21,7 @@
     onselect,
   }: {
     groups: CardGroup[]
+    owned?: SaveCards | null
     /** True when search/filters are active (changes the empty message). */
     filtered?: boolean
     view?: 'grid' | 'list'
@@ -94,13 +97,16 @@
                 >
                   {#if g.marked}<Undo2 class="size-3.5" />{:else}<Check class="size-4" />{/if}
                 </button>
-                {#if g.missable || count(g) || g.source !== 'BaseGame'}
+                {#if g.missable || count(g) || g.source !== 'BaseGame' || hasRoachVariant(owned, g.cards[0].index)}
                   <div class="mt-2 flex flex-wrap items-center justify-center gap-1">
                     {#if g.missable}
                       <Badge variant="destructive"><TriangleAlert /> Missable</Badge>
                     {/if}
                     {#if g.source !== 'BaseGame'}
                       <Badge variant="outline">{g.source === 'HeartsOfStone' ? 'HoS' : 'B&W'}</Badge>
+                    {/if}
+                    {#if hasRoachVariant(owned, g.cards[0].index)}
+                      <Badge variant="outline">Roach-enabled</Badge>
                     {/if}
                     {#if count(g)}
                       <Badge variant="secondary" class="tabular-nums">{count(g)}</Badge>
@@ -134,6 +140,9 @@
                       <span class="font-display font-semibold">{g.name}</span>
                       {#if g.missable}
                         <Badge variant="destructive"><TriangleAlert /> Missable</Badge>
+                      {/if}
+                      {#if hasRoachVariant(owned, g.cards[0].index)}
+                        <Badge variant="outline">Roach-enabled</Badge>
                       {/if}
                       {#if g.type === 'Hero' || g.type === 'Leader'}
                         <Badge variant="secondary">{g.type}</Badge>

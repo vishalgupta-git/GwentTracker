@@ -5,15 +5,18 @@
   import { catalog } from '$lib/collection/catalog'
   import { ABILITY, cardArt, deckColor, LEADER_ABILITY, ROW_LABEL, SOURCE_LABEL } from '$lib/display'
   import { marks, toggleMark } from '$lib/collection/marks.svelte'
-  import type { CardGroup } from '$lib/types'
+  import type { CardGroup, SaveCards } from '$lib/types'
+  import { heroVariant, hasRoachVariant } from '$lib/collection/promotional'
   import Check from '@lucide/svelte/icons/check'
   import MapPin from '@lucide/svelte/icons/map-pin'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
   import Trophy from '@lucide/svelte/icons/trophy'
 
-  let { group, onclose }: { group: CardGroup | null; onclose: () => void } = $props()
+  let { group, owned = null, onclose }: { group: CardGroup | null; owned?: SaveCards | null; onclose: () => void } = $props()
 
   const card = $derived(group?.cards[0])
+  const variant = $derived(card ? heroVariant(card.index) : undefined)
+  const enhancedOwned = $derived(card ? hasRoachVariant(owned, card.index) : false)
   const missables = $derived(
     group ? catalog.missables.filter((m) => group!.cards.some((c) => m.cardIds.includes(c.index))) : [],
   )
@@ -52,6 +55,20 @@
               {/if}
             </Dialog.Description>
           </Dialog.Header>
+
+          {#if variant}
+            <div class="bg-muted/60 space-y-1 rounded-lg p-3 text-sm">
+              <p class="font-semibold">Roach-enabled variant{enhancedOwned ? ' · Owned' : ''}</p>
+              <p class="text-muted-foreground">
+                The next-gen promotional version adds the ability to summon Roach from the deck.
+                Standard (#{variant.standard}) and enhanced (#{variant.enhanced}) IDs count as the same collectible.
+                Owning both never increases collection progress twice.
+              </p>
+              {#if enhancedOwned}
+                <p class="text-success text-xs">Your save contains the Roach-enabled version.</p>
+              {/if}
+            </div>
+          {/if}
 
           {#if group.flavor}
             <blockquote class="border-gold/60 text-muted-foreground border-l-2 pl-3 text-sm italic">
