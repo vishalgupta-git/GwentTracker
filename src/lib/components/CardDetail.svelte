@@ -46,7 +46,7 @@
           {#if variant}
             <div class="flex w-full flex-wrap justify-center gap-1" role="group" aria-label="Card variant preview">
               <Button size="sm" variant={showingEnhanced ? 'outline' : 'default'} aria-pressed={!showingEnhanced} onclick={() => (previewOverride = 'standard')}>Standard</Button>
-              <Button size="sm" variant={showingEnhanced ? 'default' : 'outline'} aria-pressed={showingEnhanced} onclick={() => (previewOverride = 'enhanced')}>Roach-enabled</Button>
+              <Button size="sm" variant={showingEnhanced ? 'default' : 'outline'} aria-pressed={showingEnhanced} onclick={() => (previewOverride = 'enhanced')}><Gift class="size-3.5" /> Reward</Button>
             </div>
             <p class="text-muted-foreground text-center text-xs">{(showingEnhanced ? enhancedOwned : standardOwned) ? 'Owned in your save' : 'Preview only · not owned in your save'}</p>
           {/if}
@@ -61,9 +61,12 @@
               </Badge>
               <Badge variant="outline">{group.type}</Badge>
               {#if isPromotional(group)}
-                <Badge variant="outline" class="text-gold gap-1"><Gift class="size-3" /> Promotional</Badge>
+                <Badge variant="reward" title={ROACH_NOTE}><Gift /> Reward</Badge>
               {:else}
                 <Badge variant="outline">{SOURCE_LABEL[group.source]}</Badge>
+              {/if}
+              {#if !isPromotional(group) && showingEnhanced}
+                <Badge variant="reward" title="MY REWARDS variant. Counts as the same collectible as the standard card."><Gift /> Reward</Badge>
               {/if}
               {#if group.achievement}
                 <Badge variant="outline" class="border-gold/50 text-gold gap-1.5"><Trophy /> Collect 'Em All</Badge>
@@ -76,7 +79,7 @@
           {/if}
           {#if variant}
             <div class="bg-muted/60 space-y-1 rounded-lg p-3 text-sm">
-              <p class="font-semibold">{showingEnhanced ? 'Roach-enabled variant' : 'Standard variant'}</p>
+              <p class="font-semibold">{showingEnhanced ? 'MY REWARDS variant' : 'Standard variant'}</p>
               <p class="text-muted-foreground">
                 {#if showingEnhanced}
                   The enhanced next-gen card has Muster in addition to Hero. Playing it summons Roach from your deck if available.
@@ -87,8 +90,8 @@
                 Standard (#{variant.standard}) and enhanced (#{variant.enhanced}) IDs count as the same collectible.
                 Owning both never increases collection progress twice.
               </p>
-              <p class="text-muted-foreground text-xs">Standard: {standardOwned ? 'Owned' : 'Not owned'} · Roach-enabled: {enhancedOwned ? 'Owned' : 'Not owned'}</p>
-              <p class="text-muted-foreground text-xs">The tracker uses the official alternate DLC artwork to distinguish the enhanced preview. The DLC artwork is a cosmetic option independent of the Roach-enabled ability.</p>
+              <p class="text-muted-foreground text-xs">Standard: {standardOwned ? 'Owned' : 'Not owned'} · Reward: {enhancedOwned ? 'Owned' : 'Not owned'}</p>
+              <p class="text-muted-foreground text-xs">The tracker uses the official alternate DLC artwork to distinguish the enhanced preview. The DLC artwork is a cosmetic option independent of the ability to summon Roach.</p>
             </div>
           {/if}
 

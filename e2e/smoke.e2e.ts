@@ -129,3 +129,22 @@ test('Roach appears only in All cards and opens optional card details', async ({
   await page.getByRole('tab', { name: /Missing/ }).click()
   await expect(page.getByRole('button', { name: 'Roach', exact: true })).toHaveCount(0)
 })
+
+test('reward chips use a compact gift label in the grid and list', async ({ page }) => {
+  const owned = JSON.parse(readFileSync(SAMPLE, 'utf8')).gwentCards
+  delete owned[7]
+  delete owned[10]
+  owned[26] = { count: 1, name: '' }
+  owned[27] = { count: 1, name: '' }
+  owned[28] = { count: 1, name: '' }
+  await page.addInitScript((o) => {
+    localStorage.setItem('gwent-tracker:last-save', JSON.stringify({ fileName: 'Rewards.sav', owned: o, facts: [], savedAt: Date.now() }))
+  }, owned)
+  await page.goto('./')
+  await page.getByRole('tab', { name: /All cards/ }).click()
+  const panel = page.getByRole('tabpanel')
+  await expect(panel.getByText('Reward', { exact: true })).toHaveCount(3)
+  await expect(panel.getByText('Roach-enabled', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'List view' }).click()
+  await expect(panel.getByText('Reward', { exact: true })).toHaveCount(3)
+})

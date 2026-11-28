@@ -47,6 +47,8 @@
   })
 
   const count = (g: CardGroup) => (isPromotional(g) ? (g.have ? 'Owned' : 'Optional') : showProgress ? `${g.have}/${g.total}` : g.total > 1 ? `×${g.total}` : '')
+  const reward = (g: CardGroup) => isPromotional(g) || hasRoachVariant(owned, g.cards[0].index)
+  const rewardNote = (g: CardGroup) => isPromotional(g) ? ROACH_NOTE : 'MY REWARDS variant. Can summon Roach; counts as the same collectible as the standard card.'
   const markLabel = (g: CardGroup) => (g.marked ? `Unmark ${g.name}` : `Mark ${g.name} as complete`)
 </script>
 
@@ -93,10 +95,8 @@
                 >
                   {#if g.marked}<Undo2 class="size-3.5" />{:else}<Check class="size-4" />{/if}
                 </button>
-                {:else}
-                  <span class="absolute top-2 right-2 grid size-8 place-items-center rounded-full border bg-background/90 text-gold shadow" title={ROACH_NOTE} aria-label={ROACH_NOTE} role="img"><Gift class="size-4" /></span>
                 {/if}
-                {#if g.missable || count(g) || g.source !== 'BaseGame' || hasRoachVariant(owned, g.cards[0].index)}
+                {#if g.missable || count(g) || g.source !== 'BaseGame' || reward(g)}
                   <div class="mt-2 flex flex-wrap items-center justify-center gap-1">
                     {#if g.missable}
                       <Badge variant="destructive"><TriangleAlert /> Missable</Badge>
@@ -104,8 +104,8 @@
                     {#if g.source !== 'BaseGame'}
                       <Badge variant="outline">{g.source === 'HeartsOfStone' ? 'HoS' : 'B&W'}</Badge>
                     {/if}
-                    {#if hasRoachVariant(owned, g.cards[0].index)}
-                      <Badge variant="outline">Roach-enabled</Badge>
+                    {#if reward(g)}
+                      <Badge variant="reward" title={rewardNote(g)}><Gift /> Reward</Badge>
                     {/if}
                     {#if count(g)}
                       <Badge variant="secondary" class="tabular-nums">{count(g)}</Badge>
@@ -130,14 +130,11 @@
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="font-display font-semibold">{g.name}</span>
-                      {#if isPromotional(g)}
-                        <span class="text-gold" title={ROACH_NOTE} aria-label={ROACH_NOTE} role="img"><Gift class="size-4" /></span>
-                      {/if}
                       {#if g.missable}
                         <Badge variant="destructive"><TriangleAlert /> Missable</Badge>
                       {/if}
-                      {#if hasRoachVariant(owned, g.cards[0].index)}
-                        <Badge variant="outline">Roach-enabled</Badge>
+                      {#if reward(g)}
+                        <Badge variant="reward" title={rewardNote(g)}><Gift /> Reward</Badge>
                       {/if}
                       {#if g.type === 'Hero' || g.type === 'Leader'}
                         <Badge variant="secondary">{g.type}</Badge>
