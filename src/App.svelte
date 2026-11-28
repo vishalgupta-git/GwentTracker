@@ -29,6 +29,7 @@
     type SourceKind,
   } from '$lib/collection/filters'
   import { ABILITY } from '$lib/display'
+  import { roachGroup } from '$lib/collection/promotional'
   import { clearLastSave, loadLastSave, storeLastSave } from '$lib/collection/lastSave'
   import { clearMarks, marks } from '$lib/collection/marks.svelte'
   import { COMPATIBILITY, FAN_DISCLAIMER } from '$lib/content/site'
@@ -93,7 +94,8 @@
   const result = $derived(owned ? diff(catalog, owned, scope, marks, facts) : null)
   const atRisk = $derived(result ? result.missables.filter((m) => !m.passed) : [])
   const missed = $derived(result ? result.missables.filter((m) => m.passed) : [])
-  const selected = $derived(result?.groups.find((g) => g.key === selectedKey) ?? null)
+  const allGroups = $derived(result ? [...result.groups, roachGroup(owned)] : [])
+  const selected = $derived(allGroups.find((g) => g.key === selectedKey) ?? null)
   const regions = $derived(result ? regionsOf(result.groups) : [])
   const abilities = $derived(result ? abilitiesOf(result.groups) : [])
   const filters = $derived<Filters>({ query, region, kind, ability, achievement: achievementOnly })
@@ -103,7 +105,7 @@
       ? {
           missing: filterGroups(result.missing, filters),
           incomplete: filterGroups(result.incomplete, filters),
-          all: filterGroups(result.groups, filters),
+          all: filterGroups(allGroups, filters),
           marked: filterGroups(result.marked, filters),
         }
       : null,
@@ -410,7 +412,7 @@
                 >Missable <span class="tab-count">{result.missables.length}</span></Tabs.Trigger
               >
               <Tabs.Trigger value="route">Route <span class="tab-count">{route?.regions.length ?? 0}</span></Tabs.Trigger>
-              <Tabs.Trigger value="all">All cards <span class="tab-count">{result.groups.length}</span></Tabs.Trigger>
+              <Tabs.Trigger value="all">All cards <span class="tab-count">{allGroups.length}</span></Tabs.Trigger>
               {#if result.marked.length}
                 <Tabs.Trigger value="marked">Marked <span class="tab-count">{result.marked.length}</span></Tabs.Trigger>
               {/if}
@@ -512,6 +514,7 @@
 
         <Tabs.Content value="missing" class="mt-6">
           <CardList
+            {owned}
             groups={shown!.missing}
             filtered={isFiltered}
             {view}
@@ -521,6 +524,7 @@
         </Tabs.Content>
         <Tabs.Content value="incomplete" class="mt-6">
           <CardList
+            {owned}
             groups={shown!.incomplete}
             filtered={isFiltered}
             {view}
@@ -537,6 +541,7 @@
         </Tabs.Content>
         <Tabs.Content value="all" class="mt-6">
           <CardList
+            {owned}
             groups={shown!.all}
             filtered={isFiltered}
             {view}
@@ -554,6 +559,7 @@
             <Button variant="outline" size="sm" onclick={clearMarks}>Clear all marks</Button>
           </div>
           <CardList
+            {owned}
             groups={shown!.marked}
             filtered={isFiltered}
             {view}
@@ -604,4 +610,4 @@
   </footer>
 </div>
 
-<CardDetail group={selected} onclose={() => (selectedKey = null)} />
+<CardDetail group={selected} {owned} onclose={() => (selectedKey = null)} />

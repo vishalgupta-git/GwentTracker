@@ -105,6 +105,39 @@ describe('diff against the sample collection', () => {
 describe('diff rules', () => {
   const pick = (...indices: number[]) => catalog.cards.filter((c) => indices.includes(c.index))
 
+  it.each([
+    [7, 26],
+    [10, 27],
+  ])('counts hero %i and its Roach-enabled variant %i as one collectible', (index, alias) => {
+    const cards = pick(index)
+    const missables = catalog.missables.filter((m) => m.cardIds.includes(index))
+    const heroCatalog = { cards, missables }
+    const missing = diff(heroCatalog, { 28: { count: 1, name: '' } }, BASE_GAME)
+    expect(missing.totals).toMatchObject({ namesOwned: 0, copiesOwned: 0, achievementOwned: 0 })
+    expect(missing.missing).toHaveLength(1)
+    expect(missing.missables).toHaveLength(missables.length)
+    expect(missing.unknownInSave).toEqual([])
+
+    for (const indices of [[index], [alias], [index, alias]]) {
+      const owned: SaveCards = Object.fromEntries(
+        [...indices, 28].map((id) => [id, { count: 1, name: '' }]),
+      )
+      const result = diff(heroCatalog, owned, BASE_GAME)
+      expect(result.totals).toEqual({
+        namesOwned: 1,
+        namesTotal: 1,
+        copiesOwned: 1,
+        copiesTotal: 1,
+        achievementOwned: 1,
+        achievementTotal: 1,
+      })
+      expect(result.missing).toEqual([])
+      expect(result.incomplete).toEqual([])
+      expect(result.missables).toEqual([])
+      expect(result.unknownInSave).toEqual([])
+    }
+  })
+
   it('summons inherit their parent copies', () => {
     const summon = catalog.cards.find((c) => c.attachedTo != null && c.source === 'BloodAndWine')!
     const owned: SaveCards = { [summon.attachedTo!]: { count: 1, name: '' } }

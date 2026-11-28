@@ -114,3 +114,72 @@ for (const theme of ['light', 'dark']) {
     }
   })
 }
+
+test('Roach appears only in All cards and opens optional card details', async ({ page }) => {
+  await loadSample(page)
+  await expect(page.getByRole('heading', { name: 'Promotional extras' })).toHaveCount(0)
+  await page.getByRole('tab', { name: /All cards/ }).click()
+  await page.getByPlaceholder(/Search/).fill('Roach')
+  await page.getByRole('button', { name: 'Roach', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Owned in your save')).toBeVisible()
+  await expect(dialog.getByText(/Not required for collection completion/)).toBeVisible()
+  await expect(dialog.getByTestId('detail-reward')).toHaveText('Reward')
+  await expect(dialog.getByText('Come on, Roach! Faster!', { exact: false })).toBeVisible()
+  await expect(dialog.getByText('Where to find it')).toBeVisible()
+  await expect(dialog.getByText(/New claims ended December 31, 2023/)).toBeVisible()
+  await expect(dialog.getByRole('link', { name: 'Witcher Wiki' })).toHaveAttribute('href', /Roach_\(gwent_card\)/)
+  await expect(dialog.getByText('gwint_card_roach')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: /Mark as complete/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('tab', { name: /Missing/ }).click()
+  await expect(page.getByRole('button', { name: 'Roach', exact: true })).toHaveCount(0)
+})
+
+test('reward chips use a compact gift label in the grid and list', async ({ page }) => {
+  const owned = JSON.parse(readFileSync(SAMPLE, 'utf8')).gwentCards
+  delete owned[7]
+  delete owned[10]
+  owned[26] = { count: 1, name: '' }
+  owned[27] = { count: 1, name: '' }
+  owned[28] = { count: 1, name: '' }
+  await page.addInitScript((o) => {
+    localStorage.setItem('gwent-tracker:last-save', JSON.stringify({ fileName: 'Rewards.sav', owned: o, facts: [], savedAt: Date.now() }))
+  }, owned)
+  await page.goto('./')
+  await page.getByRole('tab', { name: /All cards/ }).click()
+  const panel = page.getByRole('tabpanel')
+  await expect(panel.getByText('Reward', { exact: true })).toHaveCount(3)
+  await expect(panel.getByText('Roach-enabled', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'List view' }).click()
+  await expect(panel.getByText('Reward', { exact: true })).toHaveCount(3)
+})
+
+test('hero details show Reward only for the selected reward preview', async ({ page }) => {
+  const owned = JSON.parse(readFileSync(SAMPLE, 'utf8')).gwentCards
+  delete owned[7]
+  delete owned[10]
+  owned[26] = { count: 1, name: '' }
+  owned[27] = { count: 1, name: '' }
+  await page.addInitScript((o) => {
+    localStorage.setItem('gwent-tracker:last-save', JSON.stringify({ fileName: 'Rewards.sav', owned: o, facts: [], savedAt: Date.now() }))
+  }, owned)
+  await page.goto('./')
+  await page.getByRole('tab', { name: /All cards/ }).click()
+  for (const [name, standard, reward] of [['Geralt of Rivia', 7, 26], ['Cirilla Fiona Elen Riannon', 10, 27]] as const) {
+    await page.getByPlaceholder(/Search/).fill(name)
+    await page.getByRole('button', { name: name + ' (alternate artwork)', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByTestId('detail-reward')).toBeVisible()
+    await expect(dialog.locator('img')).toHaveAttribute('src', new RegExp('/cards/' + reward + '\\.webp$'))
+    await dialog.getByRole('button', { name: 'Standard', exact: true }).click()
+    await expect(dialog.getByTestId('detail-reward')).toHaveCount(0)
+    await expect(dialog.locator('img')).toHaveAttribute('src', new RegExp('/cards/' + standard + '\\.webp$'))
+    await expect(dialog.getByText('Preview only · not owned in your save')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Reward', exact: true }).click()
+    await expect(dialog.getByTestId('detail-reward')).toBeVisible()
+    await expect(dialog.locator('img')).toHaveAttribute('src', new RegExp('/cards/' + reward + '\\.webp$'))
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  }
+})

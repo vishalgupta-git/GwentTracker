@@ -1,9 +1,12 @@
 <script lang="ts">
+  import HeroCardFace from '$lib/components/HeroCardFace.svelte'
   import { Badge } from '$lib/components/ui/badge'
   import { describeLocation } from '$lib/collection/diff'
-  import { cardArt, DECK_ORDER, deckColor, SOURCE_LABEL } from '$lib/display'
+  import { DECK_ORDER, deckColor, SOURCE_LABEL } from '$lib/display'
   import { toggleMark } from '$lib/collection/marks.svelte'
-  import type { CardGroup } from '$lib/types'
+  import type { CardGroup, SaveCards } from '$lib/types'
+  import Gift from '@lucide/svelte/icons/gift'
+  import { hasRoachVariant, isPromotional, ROACH_NOTE } from '$lib/collection/promotional'
   import Check from '@lucide/svelte/icons/check'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
@@ -11,6 +14,7 @@
 
   let {
     groups,
+    owned = null,
     filtered = false,
     view = 'grid',
     showProgress = false,
@@ -19,6 +23,7 @@
     onselect,
   }: {
     groups: CardGroup[]
+    owned?: SaveCards | null
     /** True when search/filters are active (changes the empty message). */
     filtered?: boolean
     view?: 'grid' | 'list'
@@ -41,7 +46,9 @@
     return [...sections]
   })
 
-  const count = (g: CardGroup) => (showProgress ? `${g.have}/${g.total}` : g.total > 1 ? `×${g.total}` : '')
+  const count = (g: CardGroup) => (isPromotional(g) ? (g.have ? 'Owned' : 'Optional') : showProgress ? `${g.have}/${g.total}` : g.total > 1 ? `×${g.total}` : '')
+  const reward = (g: CardGroup) => isPromotional(g) || hasRoachVariant(owned, g.cards[0].index)
+  const rewardNote = (g: CardGroup) => isPromotional(g) ? ROACH_NOTE : 'MY REWARDS variant. Can summon Roach; counts as the same collectible as the standard card.'
   const markLabel = (g: CardGroup) => (g.marked ? `Unmark ${g.name}` : `Mark ${g.name} as complete`)
 </script>
 
@@ -69,17 +76,11 @@
                   class="focus-visible:ring-ring block w-full rounded-lg outline-none focus-visible:ring-2"
                   onclick={() => onselect(g)}
                 >
-                  <img
-                    src={cardArt(g.cards[0].index)}
-                    alt={g.name} width="280" height="527"
-                    loading="lazy"
-                    decoding="async"
-                    class={[
-                      'card-glow aspect-[280/527] w-full object-contain',
-                      dimMissing && g.have === 0 && !g.marked && 'opacity-45 grayscale',
-                    ]}
-                  />
+                  <HeroCardFace index={g.cards[0].index} name={g.name}
+                    enhanced={hasRoachVariant(owned, g.cards[0].index)}
+                    imageClass={['card-glow aspect-[280/527] w-full object-contain', dimMissing && g.have === 0 && !g.marked ? 'opacity-45 grayscale' : ''].join(' ')} />
                 </button>
+                {#if !isPromotional(g)}
                 <button
                   type="button"
                   aria-label={markLabel(g)}
@@ -94,13 +95,17 @@
                 >
                   {#if g.marked}<Undo2 class="size-3.5" />{:else}<Check class="size-4" />{/if}
                 </button>
-                {#if g.missable || count(g) || g.source !== 'BaseGame'}
+                {/if}
+                {#if g.missable || count(g) || g.source !== 'BaseGame' || reward(g)}
                   <div class="mt-2 flex flex-wrap items-center justify-center gap-1">
                     {#if g.missable}
                       <Badge variant="destructive"><TriangleAlert /> Missable</Badge>
                     {/if}
                     {#if g.source !== 'BaseGame'}
                       <Badge variant="outline">{g.source === 'HeartsOfStone' ? 'HoS' : 'B&W'}</Badge>
+                    {/if}
+                    {#if reward(g)}
+                      <Badge variant="reward" title={rewardNote(g)}><Gift /> Reward</Badge>
                     {/if}
                     {#if count(g)}
                       <Badge variant="secondary" class="tabular-nums">{count(g)}</Badge>
@@ -119,21 +124,17 @@
                   class="hover:bg-gold/5 focus-visible:bg-gold/5 flex min-w-0 flex-1 items-center gap-4 px-4 py-3 text-left outline-none"
                   onclick={() => onselect(g)}
                 >
-                  <img
-                    src={cardArt(g.cards[0].index)}
-                    alt="" width="280" height="527"
-                    loading="lazy"
-                    decoding="async"
-                    class={[
-                      'h-20 w-[42px] shrink-0 object-contain drop-shadow',
-                      dimMissing && g.have === 0 && !g.marked && 'opacity-45 grayscale',
-                    ]}
-                  />
+                  <HeroCardFace index={g.cards[0].index} name={g.name} decorative
+                    enhanced={hasRoachVariant(owned, g.cards[0].index)}
+                    imageClass={['h-20 w-[42px] shrink-0 object-contain drop-shadow', dimMissing && g.have === 0 && !g.marked ? 'opacity-45 grayscale' : ''].join(' ')} />
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="font-display font-semibold">{g.name}</span>
                       {#if g.missable}
                         <Badge variant="destructive"><TriangleAlert /> Missable</Badge>
+                      {/if}
+                      {#if reward(g)}
+                        <Badge variant="reward" title={rewardNote(g)}><Gift /> Reward</Badge>
                       {/if}
                       {#if g.type === 'Hero' || g.type === 'Leader'}
                         <Badge variant="secondary">{g.type}</Badge>
@@ -153,6 +154,7 @@
                   <span class="text-muted-foreground shrink-0 text-sm tabular-nums">{count(g)}</span>
                   <ChevronRight class="text-muted-foreground size-4 shrink-0" />
                 </button>
+                {#if !isPromotional(g)}
                 <button
                   type="button"
                   aria-label={markLabel(g)}
@@ -167,6 +169,7 @@
                 >
                   {#if g.marked}<Undo2 class="size-3.5" />{:else}<Check class="size-4" />{/if}
                 </button>
+                {/if}
               </li>
             {/each}
           </ul>

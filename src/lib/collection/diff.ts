@@ -37,10 +37,10 @@ export function parseSaveJson(text: string): SaveCards {
 export const groupKey = (c: { deck: string; name: string }) => `${c.deck}/${c.name}`
 
 /**
- * Promotional cards outside the collection (GOG Geralt and Ciri art, Roach).
- * They can appear in a save but don't count toward anything.
+ * Roach is a promotional card outside the collection. The Roach-enabled
+ * Geralt and Ciri variants are catalog aliases of their standard hero cards.
  */
-const BONUS_CARDS = [26, 27, 28]
+const BONUS_CARDS = [28]
 
 /** Which expansions to include alongside the base game. */
 export interface Scope {

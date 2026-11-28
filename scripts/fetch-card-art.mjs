@@ -1,6 +1,6 @@
 // One-time fetch of full card faces into public/cards/<index>.webp.
-// Source: the Witcher fandom wiki's in-game card renders, mapped per index in
-// data/card-faces.json. We self-host resized copies so the live site never
+// Sources: published card renders,
+// mapped per index in data/card-faces.json. We self-host resized copies so the live site never
 // hotlinks a third-party host. Existing files are skipped unless --force.
 //   node scripts/fetch-card-art.mjs [--force]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
