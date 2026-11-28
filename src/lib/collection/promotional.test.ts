@@ -27,6 +27,9 @@ describe('promotional display', () => {
   it('exposes a separate read-only group for All cards', () => {
     expect(roachGroup(owned(28))).toMatchObject({ key: 'Neutral/Roach', have: 1, total: 1, achievement: false, marked: false })
     expect(roachGroup(owned(26)).have).toBe(0)
+    expect(roachGroup(null).flavor).toContain('Come on, Roach! Faster!')
+    expect(roachGroup(null).locations[0].type).toBe('MY REWARDS')
+    expect(roachGroup(null).locations[0].note).toContain('December 31, 2023')
     expect(isPromotional(roachGroup(null))).toBe(true)
     expect(diff(catalog, owned(28), ALL_CONTENT).groups.some(isPromotional)).toBe(false)
   })

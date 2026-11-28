@@ -60,13 +60,9 @@
                 <span class={['size-2 rounded-full', deckColor(group.deck)]}></span>{group.deck}
               </Badge>
               <Badge variant="outline">{group.type}</Badge>
-              {#if isPromotional(group)}
-                <Badge variant="reward" title={ROACH_NOTE}><Gift /> Reward</Badge>
-              {:else}
-                <Badge variant="outline">{SOURCE_LABEL[group.source]}</Badge>
-              {/if}
-              {#if !isPromotional(group) && showingEnhanced}
-                <Badge variant="reward" title="MY REWARDS variant. Counts as the same collectible as the standard card."><Gift /> Reward</Badge>
+              <Badge variant="outline">{SOURCE_LABEL[group.source]}</Badge>
+              {#if isPromotional(group) || showingEnhanced}
+                <Badge variant="reward" data-testid="detail-reward" title={isPromotional(group) ? ROACH_NOTE : 'MY REWARDS variant. Counts as the same collectible as the standard card.'}><Gift /> Reward</Badge>
               {/if}
               {#if group.achievement}
                 <Badge variant="outline" class="border-gold/50 text-gold gap-1.5"><Trophy /> Collect 'Em All</Badge>
@@ -74,16 +70,13 @@
             </Dialog.Description>
           </Dialog.Header>
 
-          {#if isPromotional(group)}
-            <p class="text-muted-foreground text-sm">{ROACH_NOTE} <a href={ROACH_CARD.source} target="_blank" rel="noreferrer" class="text-gold underline">MY REWARDS</a></p>
-          {/if}
           {#if variant}
             <div class="bg-muted/60 space-y-1 rounded-lg p-3 text-sm">
               <p class="font-semibold">{showingEnhanced ? 'MY REWARDS variant' : 'Standard variant'}</p>
               <p class="text-muted-foreground">
                 {#if showingEnhanced}
                   The enhanced next-gen card has Muster in addition to Hero. Playing it summons Roach from your deck if available.
-                  It was introduced with the MY REWARDS promotion.
+                  It was introduced with the MY REWARDS promotion. New claims ended {ROACH_CARD.claimDeadline}.
                 {:else}
                   The standard card has Hero but no Roach-summoning ability.
                 {/if}
@@ -136,7 +129,14 @@
 
           <div class="flex flex-wrap items-center gap-3">
             {#if isPromotional(group)}
-              <span class="text-sm font-medium">{group.have ? 'Owned in your save' : 'Not owned (optional)'}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm">
+                  <span class="text-muted-foreground">You have</span>
+                  <span class="font-display ml-1 text-lg font-semibold tabular-nums">{group.have}/{group.total}</span>
+                </span>
+                <Badge variant="secondary">{group.have ? 'Owned in your save' : 'Not owned (optional)'}</Badge>
+              </div>
+              <p class="text-muted-foreground w-full text-xs">Not required for collection completion or Collect 'Em All.</p>
             {:else}
             {#if marks.has(group.key)}
               <span class="text-success text-sm font-medium">Marked as complete</span>
@@ -176,7 +176,6 @@
             </div>
           {/each}
 
-          {#if !isPromotional(group)}
           <div class="space-y-2">
             <h3 class="font-display text-sm font-semibold tracking-wider uppercase">Where to find it</h3>
             {#if group.locations.length === 0}
@@ -185,7 +184,11 @@
               <ul class="space-y-2">
                 {#each group.locations as l}
                   <li class="bg-muted/60 flex gap-3 rounded-lg p-3 text-sm">
-                    <MapPin class="text-gold mt-0.5 size-4 shrink-0" />
+                    {#if isPromotional(group)}
+                      <Gift class="text-yellow-600 dark:text-yellow-300 mt-0.5 size-4 shrink-0" />
+                    {:else}
+                      <MapPin class="text-gold mt-0.5 size-4 shrink-0" />
+                    {/if}
                     <div>
                       <p class="font-medium">{l.type}{l.npc ? `: ${l.npc}` : ''}{l.quest ? `: ${l.quest}` : ''}</p>
                       {#if l.area || l.territory || l.region}
@@ -194,12 +197,21 @@
                       {#if l.note}
                         <p class="text-muted-foreground mt-1 text-xs">{l.note}</p>
                       {/if}
+                      {#if isPromotional(group)}
+                        <p class="text-muted-foreground mt-1 text-xs">Previously redeemed rewards can still be collected. Console commands do not redeem the reward on your account.</p>
+                        <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                          <a href={ROACH_CARD.source} target="_blank" rel="noreferrer" class="text-gold underline underline-offset-4">MY REWARDS</a>
+                          <a href={ROACH_CARD.wiki} target="_blank" rel="noreferrer" class="text-gold underline underline-offset-4">Witcher Wiki</a>
+                        </div>
+                      {/if}
                     </div>
                   </li>
                 {/each}
               </ul>
             {/if}
           </div>
+          {#if isPromotional(group)}
+            <p class="text-muted-foreground text-xs">Game item ID: <code>{ROACH_CARD.itemId}</code></p>
           {/if}
         </div>
       </div>
