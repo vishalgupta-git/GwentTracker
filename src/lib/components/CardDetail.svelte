@@ -7,6 +7,7 @@
   import { marks, toggleMark } from '$lib/collection/marks.svelte'
   import type { CardGroup } from '$lib/types'
   import Check from '@lucide/svelte/icons/check'
+  import Gift from '@lucide/svelte/icons/gift'
   import MapPin from '@lucide/svelte/icons/map-pin'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
   import Trophy from '@lucide/svelte/icons/trophy'
@@ -50,6 +51,9 @@
               {#if group.achievement}
                 <Badge variant="outline" class="border-gold/50 text-gold gap-1.5"><Trophy /> Collect 'Em All</Badge>
               {/if}
+              {#if group.reward}
+                <Badge variant="outline" class="border-gold/50 text-gold gap-1.5"><Gift /> Reward</Badge>
+              {/if}
             </Dialog.Description>
           </Dialog.Header>
 
@@ -86,6 +90,12 @@
               {#each card.abilities as a (a)}
                 <p><span class="font-semibold">{ABILITY[a].label}:</span> <span class="text-muted-foreground">{ABILITY[a].text}</span></p>
               {/each}
+              {#if group.reward}
+                <p>
+                  <span class="font-semibold">Reward version:</span>
+                  <span class="text-muted-foreground">your save has the MY REWARDS copy, which also has Muster and summons Roach. It counts as the same card.</span>
+                </p>
+              {/if}
             </div>
           {/if}
 

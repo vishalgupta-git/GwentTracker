@@ -138,6 +138,17 @@ describe('diff rules', () => {
     }
   })
 
+  it('flags groups whose save copy is the MY REWARDS version', () => {
+    const heroes = { cards: pick(7, 10), missables: [] }
+    const card = (id: number) => [id, { count: 1, name: '' }] as const
+    const reward = (owned: SaveCards) =>
+      Object.fromEntries(diff(heroes, owned, BASE_GAME).groups.map((g) => [g.cards[0].index, g.reward]))
+
+    expect(reward(Object.fromEntries([card(7), card(10), card(28)]))).toEqual({ 7: false, 10: false })
+    expect(reward(Object.fromEntries([card(26), card(10)]))).toEqual({ 7: true, 10: false })
+    expect(reward(Object.fromEntries([card(7), card(26), card(27)]))).toEqual({ 7: true, 10: true })
+  })
+
   it('summons inherit their parent copies', () => {
     const summon = catalog.cards.find((c) => c.attachedTo != null && c.source === 'BloodAndWine')!
     const owned: SaveCards = { [summon.attachedTo!]: { count: 1, name: '' } }

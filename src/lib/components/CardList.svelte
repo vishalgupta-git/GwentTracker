@@ -5,6 +5,7 @@
   import { toggleMark } from '$lib/collection/marks.svelte'
   import type { CardGroup } from '$lib/types'
   import Check from '@lucide/svelte/icons/check'
+  import Gift from '@lucide/svelte/icons/gift'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert'
   import Undo2 from '@lucide/svelte/icons/undo-2'
@@ -42,6 +43,7 @@
   })
 
   const count = (g: CardGroup) => (showProgress ? `${g.have}/${g.total}` : g.total > 1 ? `×${g.total}` : '')
+  const REWARD_TITLE = 'MY REWARDS version: also summons Roach. Counts as the same card.'
   const markLabel = (g: CardGroup) => (g.marked ? `Unmark ${g.name}` : `Mark ${g.name} as complete`)
 </script>
 
@@ -94,13 +96,16 @@
                 >
                   {#if g.marked}<Undo2 class="size-3.5" />{:else}<Check class="size-4" />{/if}
                 </button>
-                {#if g.missable || count(g) || g.source !== 'BaseGame'}
+                {#if g.missable || count(g) || g.source !== 'BaseGame' || g.reward}
                   <div class="mt-2 flex flex-wrap items-center justify-center gap-1">
                     {#if g.missable}
                       <Badge variant="destructive"><TriangleAlert /> Missable</Badge>
                     {/if}
                     {#if g.source !== 'BaseGame'}
                       <Badge variant="outline">{g.source === 'HeartsOfStone' ? 'HoS' : 'B&W'}</Badge>
+                    {/if}
+                    {#if g.reward}
+                      <Badge variant="outline" class="border-gold/50 text-gold" title={REWARD_TITLE}><Gift /> Reward</Badge>
                     {/if}
                     {#if count(g)}
                       <Badge variant="secondary" class="tabular-nums">{count(g)}</Badge>
@@ -137,6 +142,9 @@
                       {/if}
                       {#if g.type === 'Hero' || g.type === 'Leader'}
                         <Badge variant="secondary">{g.type}</Badge>
+                      {/if}
+                      {#if g.reward}
+                        <Badge variant="outline" class="border-gold/50 text-gold" title={REWARD_TITLE}><Gift /> Reward</Badge>
                       {/if}
                       {#if g.source !== 'BaseGame'}
                         <Badge variant="outline">{SOURCE_LABEL[g.source]}</Badge>

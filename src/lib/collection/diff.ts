@@ -42,6 +42,9 @@ export const groupKey = (c: { deck: string; name: string }) => `${c.deck}/${c.na
  */
 const BONUS_CARDS = [28]
 
+/** Alias indices of the MY REWARDS hero versions (Geralt 26, Ciri 27: Hero + Muster, summon Roach). */
+const REWARD_VARIANTS = new Set([26, 27])
+
 /** Which expansions to include alongside the base game. */
 export interface Scope {
   hos: boolean
@@ -112,6 +115,7 @@ export function diff(
         have: 0,
         total: 0,
         marked: marked.has(key),
+        reward: false,
         locations: [],
       }
       groupMap.set(key, g)
@@ -119,6 +123,7 @@ export function diff(
     g.cards.push(card)
     g.missable ||= card.missable
     g.achievement ||= card.achievement
+    g.reward ||= (card.aliases ?? []).some((i) => REWARD_VARIANTS.has(i) && countAt(i) > 0)
     g.have += haveOf(card)
     saved.set(key, (saved.get(key) ?? 0) + savedOf(card))
     g.total += card.maxCopies

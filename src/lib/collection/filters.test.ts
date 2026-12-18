@@ -14,6 +14,7 @@ const group = (name: string, locations: Location[]): CardGroup => ({
   have: 0,
   total: 1,
   marked: false,
+  reward: false,
   locations,
 })
 

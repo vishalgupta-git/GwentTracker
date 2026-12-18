@@ -126,6 +126,8 @@ export interface CardGroup {
   total: number
   /** The user marked this card complete by hand; `have` is forced to `total`. */
   marked: boolean
+  /** The save holds the MY REWARDS (Muster: Roach) version of this card. */
+  reward: boolean
   locations: Location[]
 }
 
