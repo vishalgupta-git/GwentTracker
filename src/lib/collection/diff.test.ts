@@ -79,6 +79,13 @@ describe('diff against the sample collection', () => {
     expect(random).toHaveLength(51)
   })
 
+  it("lists Zoltan's Hanged Man's Tree fallback with its condition", () => {
+    const zoltan = catalog.cards.find((c) => c.index === 13)!
+    expect(zoltan.locations).toContainEqual(
+      expect.objectContaining({ type: 'Loot', area: "Hanged Man's Tree", region: 'Velen', note: expect.stringContaining('White Orchard') }),
+    )
+  })
+
   it('gives every leader an ability and every other card stats', () => {
     for (const c of catalog.cards) {
       if (c.type === 'Leader') expect(c.leaderAbility, c.name).toBeTruthy()

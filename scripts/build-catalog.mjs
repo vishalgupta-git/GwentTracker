@@ -60,6 +60,9 @@ function normalizeLocation(loc, cardIndex) {
   // (scripts/game/quests/quest_function.ws): the first win against each
   // Gwent-playing merchant gives one card from it, never a repeat.
   if (out.npc === 'Random' || out.type === 'Random') return { type: 'Win from NPC', npc: RANDOM_NPC, note: RANDOM_NOTE }
+  // Our own notes (`note:`); upstream's `notes:` stay unused (unverified).
+  const note = str(loc.note)
+  if (note) out.note = note
   return out
 }
 

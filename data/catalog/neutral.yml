@@ -229,10 +229,14 @@
     locations:
         -   type: Win from NPC
             npc: Scholar
-            area: 
-            territory: 
+            area:
+            territory:
             region: White Orchard
             coords: []
+        -   type: Loot
+            area: Hanged Man's Tree
+            region: Velen
+            note: Only if you left White Orchard without winning it from the scholar.
 -   index: 14
     deck: Neutral
     name: "Emiel Regis Rohellec Terzieff"
