@@ -16,7 +16,7 @@
     details: "https://witcher.fandom.com/wiki/A_Matter_of_Life_and_Death_(The_Witcher_3)#Notes"
     notes:
         - There'll be a small gwent tournament going on in the main courtyard where you'll need to win all the rounds to get all the cards.
--   cardIds: [1004, 2004, 3004, 4003]
+-   cardIds: [1004, 2004, 3004, 4004]
     region: Novigrad
     questName: "High Stakes"
     cutoff: self
